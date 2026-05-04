@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kairos Clone</title>
+
+<style>
+body { font-family: Arial; margin:0; background:#f3f4f6; }
+.header { background:#14b8a6; color:white; padding:15px; }
+.content { padding:15px; }
+
+.ue { background:#fff; padding:10px; margin:10px 0; border-radius:8px; }
+.matiere { padding-left:15px; margin:5px 0; }
+
+.red { color:red; }
+.green { color:green; }
+
+input { width:60px; margin-left:10px; }
+</style>
+</head>
+
+<body>
+
+<div class="header">
+  <strong>KAIROS</strong>
+</div>
+
+<div class="content">
+
+<h2>Bulletin</h2>
+
+<p><strong>Moyenne générale :</strong> <span id="moyenne">0</span></p>
+
+<!-- ECONOMIE -->
+<div class="ue">
+  <div id="ecoUE"><strong>Economie 1 :</strong></div>
+
+  <div class="matiere">
+    Analyse Economique :
+    <input type="number" id="analyse" value="17" oninput="calculer()" />
+  </div>
+
+  <div class="matiere">
+    Macroéconomie :
+    <input type="number" id="macro" value="10" oninput="calculer()" />
+  </div>
+</div>
+
+<!-- MANAGEMENT -->
+<div class="ue">
+  <div id="mngUE"><strong>Management 1 :</strong></div>
+
+  <div class="matiere">
+    Comptabilité :
+    <input type="number" id="compta" value="13" oninput="calculer()" />
+  </div>
+</div>
+
+<!-- MATH -->
+<div class="ue">
+  <div id="mathUE"><strong>Mathématiques 1 :</strong></div>
+
+  <div class="matiere">
+    Statistique :
+    <input type="number" id="stat" value="15" oninput="calculer()" />
+  </div>
+
+  <div class="matiere">
+    Analyse :
+    <input type="number" id="analyseMath" value="6" oninput="calculer()" />
+  </div>
+
+  <div class="matiere">
+    Algèbre :
+    <input type="number" id="algebre" value="13" oninput="calculer()" />
+  </div>
+</div>
+
+</div>
+
+<script>
+function moyenne(...notes) {
+  let valid = notes.filter(n => !isNaN(n));
+  return valid.length ? (valid.reduce((a,b)=>a+b,0)/valid.length) : 0;
+}
+
+function updateUE(id, nom, value) {
+  let el = document.getElementById(id);
+  if(value >= 10) {
+    el.className = "green";
+    el.innerHTML = `<strong>${nom}</strong> Moyenne UE : ${value.toFixed(2)} - Validée ✅`;
+  } else {
+    el.className = "red";
+    el.innerHTML = `<strong>${nom}</strong> Moyenne UE : ${value.toFixed(2)} - Non validée ❌`;
+  }
+}
+
+function calculer() {
+
+  let analyse = parseFloat(document.getElementById("analyse").value) || 0;
+  let macro = parseFloat(document.getElementById("macro").value) || 0;
+  let compta = parseFloat(document.getElementById("compta").value) || 0;
+  let stat = parseFloat(document.getElementById("stat").value) || 0;
+  let analyseMath = parseFloat(document.getElementById("analyseMath").value) || 0;
+  let algebre = parseFloat(document.getElementById("algebre").value) || 0;
+
+  let eco = moyenne(analyse, macro);
+  let mng = compta;
+  let math = moyenne(stat, analyseMath, algebre);
+
+  updateUE("ecoUE", "Economie 1 :", eco);
+  updateUE("mngUE", "Management 1 :", mng);
+  updateUE("mathUE", "Mathématiques 1 :", math);
+
+  let moyenneGenerale = moyenne(eco, mng, math);
+
+  document.getElementById("moyenne").innerText = moyenneGenerale.toFixed(2);
+
+  // sauvegarde
+  localStorage.setItem("notes", JSON.stringify({
+    analyse, macro, compta, stat, analyseMath, algebre
+  }));
+}
+
+function charger() {
+  let data = JSON.parse(localStorage.getItem("notes") || "{}");
+
+  if(data.analyse !== undefined) document.getElementById("analyse").value = data.analyse;
+  if(data.macro !== undefined) document.getElementById("macro").value = data.macro;
+  if(data.compta !== undefined) document.getElementById("compta").value = data.compta;
+  if(data.stat !== undefined) document.getElementById("stat").value = data.stat;
+  if(data.analyseMath !== undefined) document.getElementById("analyseMath").value = data.analyseMath;
+  if(data.algebre !== undefined) document.getElementById("algebre").value = data.algebre;
+
+  calculer();
+}
+
+window.onload = charger;
+</script>
+
+</body>
+</html>
